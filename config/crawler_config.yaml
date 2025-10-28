@@ -1,0 +1,29 @@
+# 노동OK 크롤러 설정
+# 실제 웹사이트 구조를 확인한 후 업데이트 필요
+
+nodong:
+  base_url: "https://www.nodong.or.kr/consult"
+
+  # 목록 페이지 설정
+  list_page:
+    url_pattern: "https://www.nodong.or.kr/consult?page={page}"
+    selectors:
+      article_links: "a.article-link"  # 실제 셀렉터로 교체 필요
+      title: ".title"
+      preview: ".preview"
+      date: ".date"
+
+  # 상세 페이지 설정
+  detail_page:
+    selectors:
+      title: "h1.title"
+      content: ".content"
+      date: ".date"
+      category: ".category"
+
+  # 크롤링 설정
+  crawling:
+    delay_seconds: 2
+    max_pages: 10
+    use_selenium: true  # 동적 페이지인 경우 true
+    headless: true
