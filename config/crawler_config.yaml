@@ -1,29 +1,54 @@
 # 노동OK 크롤러 설정
-# 실제 웹사이트 구조를 확인한 후 업데이트 필요
+# URL: https://www.nodong.kr/qna
+# 실제 웹사이트 구조를 확인한 후 셀렉터를 업데이트하세요
+# scripts/analyze_site_structure.py를 실행하여 구조를 분석할 수 있습니다
 
 nodong:
-  base_url: "https://www.nodong.or.kr/consult"
+  base_url: "https://www.nodong.kr/qna"
 
   # 목록 페이지 설정
   list_page:
-    url_pattern: "https://www.nodong.or.kr/consult?page={page}"
+    url_pattern: "https://www.nodong.kr/qna?page={page}"
+    # 또는 페이지네이션이 다른 형식이면:
+    # url_pattern: "https://www.nodong.kr/qna/page/{page}"
+
     selectors:
-      article_links: "a.article-link"  # 실제 셀렉터로 교체 필요
+      # 아래 셀렉터들은 예시입니다. 실제 사이트 구조에 맞게 수정하세요.
+      # scripts/analyze_site_structure.py를 실행하여 정확한 셀렉터를 찾으세요.
+
+      article_links: "a[href*='qna']"  # qna가 포함된 링크
+      # 다른 가능한 셀렉터 예시:
+      # article_links: ".qna-list a"
+      # article_links: ".board-list a"
+      # article_links: "div.item a"
+
       title: ".title"
+      # 또는: "h3", "h4", ".subject", ".question-title"
+
       preview: ".preview"
+      # 또는: ".content", ".summary", ".text"
+
       date: ".date"
+      # 또는: ".created", ".posted-date", "time"
 
   # 상세 페이지 설정
   detail_page:
     selectors:
-      title: "h1.title"
+      title: "h1"
+      # 또는: "h1.title", ".question-title", ".subject"
+
       content: ".content"
+      # 또는: ".question-content", ".qna-content", "article", ".text"
+
       date: ".date"
+      # 또는: "time", ".created-at", ".posted-date"
+
       category: ".category"
+      # 또는: ".tag", ".label", ".type"
 
   # 크롤링 설정
   crawling:
-    delay_seconds: 2
+    delay_seconds: 2  # 서버 부담을 줄이기 위한 대기 시간
     max_pages: 10
-    use_selenium: true  # 동적 페이지인 경우 true
-    headless: true
+    use_selenium: true  # JavaScript로 동적 렌더링되는 경우 true
+    headless: true  # 브라우저를 화면에 표시하지 않음

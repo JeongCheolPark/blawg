@@ -17,13 +17,15 @@ pip install -r requirements.txt
 
 ## 설정
 
-1. `.env` 파일을 생성하고 API 키를 설정하세요:
+### 1. API 키 설정
+
+`.env` 파일을 생성하고 API 키를 설정하세요:
 
 ```bash
 cp .env.example .env
 ```
 
-2. `.env` 파일 편집:
+`.env` 파일 편집:
 
 ```
 ANTHROPIC_API_KEY=your_api_key_here
@@ -32,9 +34,33 @@ NAVER_CLIENT_ID=your_client_id
 NAVER_CLIENT_SECRET=your_client_secret
 ```
 
-3. 크롤러 설정 (`config/crawler_config.yaml`):
-   - 노동OK 웹사이트 구조에 맞게 CSS 셀렉터 업데이트 필요
-   - 실제 사이트를 확인한 후 `list_page`와 `detail_page`의 셀렉터 수정
+### 2. 크롤러 설정 (중요!)
+
+**먼저 페이지 구조를 분석하세요:**
+
+```bash
+# 노동OK 사이트 구조 분석
+python scripts/analyze_site_structure.py
+```
+
+이 스크립트는:
+- https://www.nodong.kr/qna 페이지를 방문하여 HTML 구조 분석
+- 상담글 링크, 제목, 날짜 등의 CSS 셀렉터 출력
+- 전체 HTML을 `data/page_structure.html`에 저장
+
+**그 다음 크롤러 설정 파일을 수정하세요:**
+
+1. `scripts/analyze_site_structure.py`의 출력 결과 확인
+2. `data/page_structure.html` 파일을 브라우저로 열어서 HTML 구조 확인
+3. `config/crawler_config.yaml` 파일에서 적절한 CSS 셀렉터로 수정
+
+예시:
+```yaml
+selectors:
+  article_links: "a[href*='qna']"  # 실제 구조에 맞게 수정
+  title: ".title"
+  date: ".date"
+```
 
 ## 사용법
 
@@ -67,6 +93,9 @@ python main.py --mode publish
 ### 개별 스크립트 실행
 
 ```bash
+# 페이지 구조 분석 (크롤링 전 필수!)
+python scripts/analyze_site_structure.py
+
 # 상담글 크롤링
 python -m src.crawler.nodong_crawler
 
