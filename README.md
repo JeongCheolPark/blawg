@@ -165,6 +165,24 @@ blawg/
 3. 작은 페이지 수로 테스트 실행
 4. 웹사이트 이용 약관 및 robots.txt 확인
 
+### 봇 탐지 우회 (Anti-Bot Detection)
+
+이 시스템은 Selenium을 사용하여 실제 브라우저처럼 동작합니다:
+
+**적용된 기술:**
+- `--disable-blink-features=AutomationControlled`: 자동화 플래그 제거
+- `navigator.webdriver` 속성 숨기기
+- 실제 Chrome User-Agent 사용
+- CDP(Chrome DevTools Protocol)로 User-Agent 오버라이드
+- 실제 브라우저 창 크기 설정
+- 자동화 확장 기능 비활성화
+
+**주의사항:**
+- 크롤링은 웹사이트 이용 약관을 준수해야 합니다
+- `delay_seconds` 설정으로 서버 부담을 줄이세요 (권장: 2-3초)
+- 과도한 크롤링은 IP 차단의 원인이 될 수 있습니다
+- 개인적인 용도로만 사용하세요
+
 ### API 사용량
 
 Claude API 사용량에 주의하세요:

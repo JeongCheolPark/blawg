@@ -20,15 +20,47 @@ def analyze_page_structure(url: str):
     print(f"페이지 분석 중: {url}")
     print("=" * 80)
 
-    # Selenium 설정
+    # Selenium 설정 (봇 탐지 우회)
     chrome_options = Options()
-    chrome_options.add_argument('--headless')
+
+    # Headless 모드 (새 버전)
+    chrome_options.add_argument('--headless=new')
+
+    # 기본 설정
     chrome_options.add_argument('--no-sandbox')
     chrome_options.add_argument('--disable-dev-shm-usage')
-    chrome_options.add_argument('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+    chrome_options.add_argument('--disable-gpu')
+
+    # 실제 브라우저처럼 보이기
+    chrome_options.add_argument('--window-size=1920,1080')
+    chrome_options.add_argument('--start-maximized')
+    chrome_options.add_argument('--disable-blink-features=AutomationControlled')
+    chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+    chrome_options.add_experimental_option('useAutomationExtension', False)
+
+    # 실제 User-Agent
+    chrome_options.add_argument('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36')
+
+    # 언어 설정
+    chrome_options.add_argument('--lang=ko-KR')
+    chrome_options.add_argument('--accept-lang=ko-KR,ko;q=0.9')
+
+    # 추가 설정
+    prefs = {
+        "profile.default_content_setting_values.notifications": 2,
+    }
+    chrome_options.add_experimental_option("prefs", prefs)
 
     try:
         driver = webdriver.Chrome(options=chrome_options)
+
+        # WebDriver 속성 숨기기 (봇 탐지 우회)
+        driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        driver.execute_cdp_cmd('Network.setUserAgentOverride', {
+            "userAgent": 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+        })
+
+        print("브라우저 시작 완료, 페이지 로딩 중...")
         driver.get(url)
 
         # 페이지 로딩 대기

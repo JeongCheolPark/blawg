@@ -42,18 +42,46 @@ class NodongCrawler:
         return {}
 
     def _get_selenium_driver(self):
-        """Selenium WebDriver 생성"""
+        """Selenium WebDriver 생성 (봇 탐지 우회)"""
         chrome_options = Options()
 
+        # Headless 모드
         if self.nodong_config.get('crawling', {}).get('headless', True):
-            chrome_options.add_argument('--headless')
+            chrome_options.add_argument('--headless=new')
 
+        # 기본 설정
         chrome_options.add_argument('--no-sandbox')
         chrome_options.add_argument('--disable-dev-shm-usage')
         chrome_options.add_argument('--disable-gpu')
-        chrome_options.add_argument('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
 
-        return webdriver.Chrome(options=chrome_options)
+        # 봇 탐지 우회
+        chrome_options.add_argument('--window-size=1920,1080')
+        chrome_options.add_argument('--start-maximized')
+        chrome_options.add_argument('--disable-blink-features=AutomationControlled')
+        chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+        chrome_options.add_experimental_option('useAutomationExtension', False)
+
+        # 실제 User-Agent
+        chrome_options.add_argument('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36')
+
+        # 언어 설정
+        chrome_options.add_argument('--lang=ko-KR')
+
+        # 알림 차단
+        prefs = {
+            "profile.default_content_setting_values.notifications": 2,
+        }
+        chrome_options.add_experimental_option("prefs", prefs)
+
+        driver = webdriver.Chrome(options=chrome_options)
+
+        # WebDriver 속성 숨기기
+        driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        driver.execute_cdp_cmd('Network.setUserAgentOverride', {
+            "userAgent": 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+        })
+
+        return driver
 
     def crawl_list_page(self, page: int = 1) -> List[Dict]:
         """
